@@ -7,6 +7,10 @@ weight: 40
 The Kiali Operator watches the _Kiali Custom Resource_ ([Kiali CR]({{< relref "../../Configuration/kialis.kiali.io" >}})), a custom resource that  contains the Kiali Server deployment configuration. Creating, updating, or removing a
 Kiali CR will trigger the Kiali Operator to install, update, or remove Kiali.
 
+{{% alert color="warning" %}}
+The operator only processes Kiali CRs created in **approved namespaces**. By default the only approved namespace is the operator's own namespace - a Kiali CR created anywhere else fails reconciliation with an error in its status and nothing is installed. This is a security feature: the Kiali CR defines powerful permissions, so it must only be created by trusted users in namespaces an administrator has approved. To approve additional namespaces, set the `KIALI_CR_ALLOWED_NAMESPACES` environment variable on the operator to a comma-separated list of namespaces (or `**` to approve all namespaces); note that an explicit list replaces the default, so include the operator's own namespace in the list to keep it approved. See [How to configure some operator features at runtime]({{< relref "../../FAQ/installation/#operator-configuration" >}}) for how to set operator environment variables. A Kiali CR created in a namespace the operator watches but does not approve fails reconciliation and reports the rejection in its status; a Kiali CR created outside the operator's watch scope is never seen by the operator and gets no status from it.
+{{% /alert %}}
+
 {{% alert color="success" %}}
 If you want the operator to re-process the Kiali CR (called "reconciliation") without having to change the Kiali CR's `spec` fields, you can modify any annotation on the Kiali CR itself. This will trigger the operator to reconcile the current state of the cluster with the desired state defined in the Kiali CR, modifying cluster resources if necessary to get them into their desired state. Here is an example illustrating how you can modify an annotation on a Kiali CR:
 ```
