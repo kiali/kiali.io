@@ -308,25 +308,13 @@ The traces emitted by Kiali can be searched in the _Kiali_ workload:
 
 ### Tracing Integration
 
-Sometimes integration with tracing can be complex, but since version 2.11, a tool is available to help with the configuration.
-It's available on the mesh page, by clicking on the tracing node. From there, under "Configuration Tester," it will show 2 different features: 
+To troubleshoot a Jaeger or Tempo integration, open the **Mesh** page, select the tracing node, and click **Configuration Discovery**.
 
-![Tracing tool](/images/documentation/configuration/tracing_tool.png)
+![Tracing node on the Mesh page](/images/documentation/configuration/tracing_tool.png)
 
-* Discovery tool 
-* Configuration tester
+Discovery uses `external_services.tracing.internal_url` when set and falls back to `external_services.tracing.external_url`. It probes candidate addresses without credentials and suggests configurations based on the ports and protocols it detects. Discovery uses the deployed tracing configuration for authentication checks. For Tempo over HTTP, it reports readiness and tracing query API verification separately.
 
-The discovery feature will show possible valid configurations that might work based on the tracing open ports. 
-It's important that at least the URL is properly defined - `external_services.tracing.internal_url` if it's inside the cluster, or `external_services.tracing.external_url` if it's outside.
-
-The `logs` section will provide more insights about the tests done, the open ports, the errors found, that can help to troubleshoot in case of more complex scenarios, like urls with tenants or https.
-
-![Tracing discovery](/images/documentation/configuration/tracing_discovery.png)
-
-The configuration tester allows to test a specific configuration without having to edit the config map and wait for the Kiali pod to be restarted. 
-Please note that the configuration will not be saved permanently. 
-
-![Tracing configuration tester](/images/documentation/configuration/configuration_tester.png)
+Review **Logs** for the ports checked and any errors. To try a suggested configuration, update the tracing settings in the Kiali CR, wait for the changes to take effect, and click **Rediscover**.
 
 ## Profiler
 

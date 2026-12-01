@@ -5,7 +5,7 @@ description: "Questions about the Jaeger integration."
 
 ### How to know which is the URL for Jaeger or Tempo?
 
-From Kiali 2.11, a new [tracing tool]({{< relref "../Configuration/debugging-kiali#tracing-integration" >}}) in the Mesh page is provided to help troubleshooting and provide possible valid tracing configurations. 
+On the **Mesh** page, select the tracing node and open [**Configuration Discovery**]({{< relref "../Configuration/debugging-kiali#tracing-integration" >}}) to see suggested URLs and other settings for Jaeger or Tempo.
 
 ### Why is Jaeger unreachable or Kiali showing the error "Could not fetch traces"?
 
