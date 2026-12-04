@@ -17,6 +17,7 @@ The tool **input schemas** are defined in Kiali under `kiali/ai/mcp/tools/*.yaml
 
 ### Tool list
 
+- `analyze_ambient_policies`: analyzes Istio config in Ambient Mesh namespaces (L4 vs L7, waypoints).
 - `get_action_ui`: returns UI navigation actions (buttons/links).
 - `get_logs`: returns workload or pod logs with optional filtering.
 - `get_mesh_status`: returns high-level mesh health, control plane, observability stack, and connectivity status.
@@ -25,9 +26,19 @@ The tool **input schemas** are defined in Kiali under `kiali/ai/mcp/tools/*.yaml
 - `get_pod_performance`: returns current pod CPU and memory usage versus requests and limits.
 - `get_referenced_docs`: returns relevant Istio and Kiali documentation links.
 - `get_trace_details`: returns the hierarchy and span details for a specific trace.
-- `list_or_get_resources`: lists resources or returns details for services, workloads, apps, and namespaces.
+- `list_clusters`: returns mesh cluster names and which cluster is home (multicluster `clusterName` on other tools).
+- `list_or_get_resources`: lists resources or returns details for services, workloads, apps, namespaces, and Argo CD Applications (`argoapp`).
 - `list_traces`: returns a compact list of distributed traces for a service.
 - `manage_istio_config_read`: lists or gets Istio config in read-only mode.
 - `manage_istio_config`: creates, patches, or deletes Istio config with a confirmation flow for sensitive actions.
 
+### Tool availability
 
+Kiali hides metric and trace tools from the chatbot when the corresponding **external service is disabled in configuration** (`external_services.prometheus.enabled` or `external_services.tracing.enabled`). That is separate from Prometheus or tracing being unreachable while still enabled.
+
+| `external_services` setting | Affected tools |
+| --- | --- |
+| `prometheus.enabled: false` | `get_mesh_traffic_graph`, `get_metrics`, `get_pod_performance` |
+| `tracing.enabled: false` | `list_traces`, `get_trace_details` |
+
+`analyze_ambient_policies` is gated when Ambient Mesh is not enabled in any cluster Kiali monitors.
