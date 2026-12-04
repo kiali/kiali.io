@@ -36,7 +36,7 @@ To estimate ChatAI cost from token usage, **`ai.metrics` must be enabled**. You 
 
 ### Tool schemas (inputs/outputs)
 
-Kiali Chatbot uses internal tools with defined input schemas and structured outputs. 
+Kiali Chatbot uses internal tools with defined input schemas and structured outputs. See [Tools (schemas)]({{< relref "./kiali-chatbot-tools" >}}).
 
 ### Configuring the Kiali Chatbot
 
