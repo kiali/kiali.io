@@ -27,6 +27,7 @@ Features:
 * [Tempo: Harden tracing config discovery](https://github.com/kiali/kiali/pull/10601)
 * [UI: Fully support `cluster_wide_access: false` on remote clusters (non-CWA multicluster)](https://github.com/kiali/kiali/issues/10544)
 * [UI: Limit AI assistance disclosure to commits and PRs](https://github.com/kiali/kiali/pull/10598)
+* [UI: Migrate e2e tests from Cypress to Playwright](https://github.com/kiali/kiali/issues/9712)
 * [UI: Upgrade react-router from v5 to v7](https://github.com/kiali/kiali/issues/9705)
 * [UI: Upgrade Redux ecosystem dependencies](https://github.com/kiali/kiali/issues/9706)
 * [UI: Upgrade to React 18](https://github.com/kiali/kiali/issues/9323)
