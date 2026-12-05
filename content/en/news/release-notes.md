@@ -6,6 +6,55 @@ weight: 1
 
 For additional information check our [sprint demo videos](https://www.youtube.com/channel/UCcm2NzDN_UCZKk2yYmOpc5w) and [blogs](https://medium.com/kialiproject).
 
+## 2.36.0
+Release: December 7, 2026
+
+Features:
+
+* [AI: (MCP) Dev environment to test tools](https://github.com/kiali/kiali/pull/10622)
+* [AI: Add 'since' and 'to' parameters to the get_metrics tool](https://github.com/kiali/kiali/issues/10466)
+* [AI: Improve output for some chatbot answers](https://github.com/kiali/kiali/issues/10536)
+* [AI: Move AI usage to userDropdown and keep Consumption in menu](https://github.com/kiali/kiali/pull/10633)
+* [API: Fix AI usage swagger annotations and regenerate internal API doc](https://github.com/kiali/kiali/pull/10563)
+* [Operator: (operator) upgrade certifi to >= 2026.10.19 (GHSA-6q48-6c7w-9gw2)](https://github.com/kiali/kiali/issues/10485)
+* [OSSMC: Addon controller #273: Endpoint discovery status UI](https://github.com/kiali/openshift-servicemesh-plugin/issues/830)
+* [OSSMC: Addon controller #290: Limit mesh to 100 clusters (TooManyPlacementDecisions)](https://github.com/kiali/openshift-servicemesh-plugin/issues/880)
+* [OSSMC: Addon controller #291: Tolerate cluster health taints in demo Placements](https://github.com/kiali/openshift-servicemesh-plugin/issues/915)
+* [OSSMC: Addon controller #66: Configurable cert duration and renewal time](https://github.com/kiali/openshift-servicemesh-plugin/issues/831)
+* [OSSMC: Exclude tests from copy](https://github.com/kiali/openshift-servicemesh-plugin/pull/900)
+* [OSSMC: Sync Kiali frontend and plugin deps for kiali/kiali#9707](https://github.com/kiali/openshift-servicemesh-plugin/pull/913)
+* [OSSMC: Upgrade to React 18 (#9323)](https://github.com/kiali/openshift-servicemesh-plugin/pull/773)
+* [Tempo: Harden tracing config discovery](https://github.com/kiali/kiali/pull/10601)
+* [UI: Fully support `cluster_wide_access: false` on remote clusters (non-CWA multicluster)](https://github.com/kiali/kiali/issues/10544)
+* [UI: Limit AI assistance disclosure to commits and PRs](https://github.com/kiali/kiali/pull/10598)
+* [UI: Migrate e2e tests from Cypress to Playwright](https://github.com/kiali/kiali/issues/9712)
+* [UI: Upgrade react-router from v5 to v7](https://github.com/kiali/kiali/issues/9705)
+* [UI: Upgrade Redux ecosystem dependencies](https://github.com/kiali/kiali/issues/9706)
+* [UI: Upgrade to React 18](https://github.com/kiali/kiali/issues/9323)
+* [UI: Validate Kiali for Istio 1.32](https://github.com/kiali/kiali/issues/10353)
+* [UX: Complete i18n coverage in the Kiali UI](https://github.com/kiali/kiali/issues/10336)
+* [UX: Update Chinese UI translations for v2.36](https://github.com/kiali/kiali/pull/10642)
+* [UX: Update French UI translations for v2.36](https://github.com/kiali/kiali/pull/10640)
+* [UX: Update Japanese UI translations for v2.36](https://github.com/kiali/kiali/pull/10639)
+* [UX: Update Korean UI translations for v2.36](https://github.com/kiali/kiali/pull/10641)
+* [UX: Update Spanish UI translations for v2.36](https://github.com/kiali/kiali/pull/10638)
+* [Validation: React 18: Run full Cypress E2E validation](https://github.com/kiali/kiali/issues/10054)
+
+Fixes:
+
+* [AI: Chat AI: 400 on Gemini tool round-trip via OpenAI-compatible endpoint (missing thought_signature)](https://github.com/kiali/kiali/issues/10645)
+* [AI: Keep the OpenAI chat loop running after excluded helper tools](https://github.com/kiali/kiali/pull/10646)
+* [Ambient: Ambient namespaces, mTLS, and ztunnel fail to bind properly when Sail Operator Istio CR is not named "default"](https://github.com/kiali/kiali/issues/10572)
+* [Auth: Istio Config list shows objects the user cannot access (SA cache vs user RBAC)](https://github.com/kiali/kiali/issues/10515)
+* [Auth: Remote-cluster RBAC revocation permanently wedges or degrades Kiali until pod restart](https://github.com/kiali/kiali/issues/10475)
+* [UI: Envoy memory status can remain healthy until istio-proxy is OOMKilled](https://github.com/kiali/kiali/issues/10547)
+* [UI: Fix actions toolbar overlapping the last detail-page tabs](https://github.com/kiali/kiali/pull/10634)
+* [UI: Fix weekly/monthly AI usage default from-time boundary](https://github.com/kiali/kiali/pull/10582)
+* [UI: HTTP_PROXY env is ignored](https://github.com/kiali/kiali/issues/10562)
+* [UI: Kiali crash-loops at startup when a remote cluster's credentials are invalid (401)](https://github.com/kiali/kiali/issues/10542)
+* [UI: Large number of labels crashes Kiali Console frontend](https://github.com/kiali/kiali/issues/10564)
+* [UI: Network outage to a remote cluster hangs all Kiali API requests until connectivity returns (sessions including that cluster get 504s even for home-cluster data)](https://github.com/kiali/kiali/issues/10545)
+
 ## 2.35.0
 Release: November 16, 2026
 
