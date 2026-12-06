@@ -1110,16 +1110,22 @@
                     "issues": 102,
                     "stars": 3650,
                     "size": 95549
+                },
+                "2026-12-05": {
+                    "forks": 578,
+                    "issues": 90,
+                    "stars": 3652,
+                    "size": 95618
                 }
             },
             "language": {
-                "Go": 8218792,
-                "TypeScript": 5499524,
-                "Shell": 1677591,
-                "Gherkin": 259303,
-                "Makefile": 117671,
+                "Go": 8549403,
+                "TypeScript": 6358668,
+                "Shell": 1745894,
+                "Gherkin": 259376,
+                "Makefile": 118194,
+                "JavaScript": 14575,
                 "Python": 7930,
-                "JavaScript": 7508,
                 "Dockerfile": 1595,
                 "HTML": 1254,
                 "SCSS": 244
@@ -2403,9 +2409,9 @@
                 }
             },
             "language": {
-                "TypeScript": 5433664,
-                "Gherkin": 261681,
-                "Shell": 174576,
+                "TypeScript": 5442645,
+                "Gherkin": 261392,
+                "Shell": 176132,
                 "Makefile": 23610,
                 "JavaScript": 5998,
                 "Dockerfile": 1279,
