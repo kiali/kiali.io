@@ -4217,7 +4217,8 @@ You can define discovery selectors to match namespaces on the local cluster as w
 The list of namespaces that a user can access is a subset of these namespaces, given that user&rsquo;s RBAC permissions.
 These selectors will have similar semantics as defined by Istio ( <a href="https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig">https://istio.io/latest/docs/reference/config/istio.mesh.v1alpha1/#MeshConfig</a> )
 and the syntax of the equality-based and set-based label selectors are documented by Kubernetes here
-( <a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#resources-that-support-set-based-requirements">https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#resources-that-support-set-based-requirements</a> )</p>
+( <a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#resources-that-support-set-based-requirements">https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#resources-that-support-set-based-requirements</a> )
+Note for <code>cluster_wide_access: false</code> installs: a per-cluster <code>overrides</code> entry must resolve to explicit namespace names - a <code>matchLabels</code> on <code>kubernetes.io/metadata.name</code> or a single <code>In</code>-<code>matchExpression</code> on that label with non-empty values. The <code>default</code> selectors do not have this restriction. When <code>cluster_wide_access: true</code>, any valid selector form works, since the selectors only limit which namespaces are visible.</p>
 
 </div>
 
