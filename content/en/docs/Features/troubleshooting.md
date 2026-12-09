@@ -59,7 +59,7 @@ For more details on chatbot settings, previewing generated YAML files, and Troub
 
 ## Configuring or disabling Troubleshooting in the Kiali CR
 
-Troubleshooting is enabled by default. You can disable it or tune its traffic-graph queries and caching in the Kiali CR under `spec.kiali_internal.troubleshooting`:
+Troubleshooting is enabled by default. This feature is considered beta-level, and its configuration is not yet part of the CRD schema. You can disable it or tune its traffic-graph queries and caching in the Kiali CR under `spec.kiali_internal.troubleshooting`:
 
 ```yaml
 spec:
