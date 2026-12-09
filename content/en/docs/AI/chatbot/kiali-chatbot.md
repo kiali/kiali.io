@@ -11,7 +11,7 @@ Kiali Chatbot is Kiali’s built-in AI assistant in the Kiali UI. It lets you as
 
 It does **not** require an external MCP server. Kiali includes its own set of MCP-style tools internally, so the AI can call them without depending on a separate MCP deployment.
 
-![Kiali Chatbot](/images/documentation/ai/kiali-chatbot.png)
+![Kiali Chatbot](/images/documentation/ai/kiali-chatbot-general.png "Kiali Chatbot")
 
 ### Status
 
@@ -32,11 +32,11 @@ For configuration keys (enable/disable, tool filters, providers/models, store), 
 
 To estimate ChatAI cost from token usage, **`ai.metrics` must be enabled**. You can then set a custom price catalog and optional per-user budgets. If you do not set `ai.consumption.prices_config_map`, Kiali uses the built-in catalog. See [Token prices]({{< relref "./kiali-chatbot-prices" >}}) and [Budgets]({{< relref "./kiali-chatbot-budgets" >}}).
 
-![Kiali Chatbot architecture](/images/documentation/ai/kiali-chatbot-architecture.png)
+![Kiali Chatbot architecture](/images/documentation/ai/kiali-chatbot-architecture.png "Kiali Chatbot architecture")
 
 ### Tool schemas (inputs/outputs)
 
-Kiali Chatbot uses internal tools with defined input schemas and structured outputs. 
+Kiali Chatbot uses internal tools with defined input schemas and structured outputs.
 
 ### Configuring the Kiali Chatbot
 
@@ -45,9 +45,9 @@ The `chat_ai` configuration is deprecated since v2.31 and has been moved under `
 {{< /alert >}}
 
 The Kiali Chatbot is disabled by default. To enable it, set `ai.enabled: true` and `ai.chat.enabled: true`.
-When enabled, you will see the chatbot icon in the Kiali UI:
+When enabled, you will see the chatbot icon in the bottom-right corner of the Kiali UI:
 
-![Kiali Chatbot icon](/images/documentation/ai/chatbot-icon.png)
+![Kiali Chatbot icon](/images/documentation/ai/kiali-chatbot-icon.png "Kiali Chatbot icon")
 
 You must also configure at least one provider and model (including an API key), and pick a default provider/model.
 
@@ -173,19 +173,35 @@ ai:
 Setting `insecure_skip_verify: true` disables certificate validation for that provider. Use this only for development or testing. In production, add the provider's CA certificate to the `kiali-cabundle` ConfigMap instead.
 {{< /alert >}}
 
-You can also select the configured models and providers in the chatbot window:
+### Chat settings and provider selection
 
-![Kiali Chatbot models](/images/documentation/ai/kiali-chatbot-models.png)
+Open the **Settings** menu (the gear icon in the chatbot header) to switch the active provider/model and configure client preferences:
 
-When the assistant uses a tool, Kiali shows a tool-result card directly in the chat so you can see which tool was executed:
+![Kiali Chatbot settings](/images/documentation/ai/kiali-chatbot-settings.png "Kiali Chatbot settings")
 
-![Kiali Chatbot tool result card](/images/documentation/ai/kiali-chatbot-tool.png)
+- **Provider / model**: Switch between any enabled providers and models configured in `ai.chat`.
+- **Allow Chatbot to navigate**: When enabled, Kiali automatically navigates the UI when an assistant response includes a navigation action (for example, opening a workload or traffic graph).
+- **Review prompts before sending**: When enabled, selecting a suggested prompt or triggering an AI action from a page populates the input field so you can review or edit it before sending.
 
-You can click the square tool-result card to open the full tool output in a modal window:
+![Kiali Chatbot providers selector](/images/documentation/ai/kiali-chatbot-providers-selector.png "Kiali Chatbot providers selector")
 
-![Kiali Chatbot tool result modal](/images/documentation/ai/kiali-chatbot-tool-modal.png)
+### Inspecting tool calls and generated YAML files
 
-In this modal view you can inspect the complete tool response in detail (for example returned resources, metrics, or logs) before continuing the conversation.
+When the assistant executes an internal tool, Kiali renders an expandable **Tool response** card directly inside the conversation:
+
+![Kiali Chatbot tool response card](/images/documentation/ai/kiali-chatbot-tool.png "Kiali Chatbot tool response card")
+
+Clicking the **Tool response** toggle expands the full execution status and structured response inline (for example, returned mesh status JSON, metrics, or logs) without leaving the chat:
+
+![Kiali Chatbot expanded tool response](/images/documentation/ai/kiali-chatbot-tool-response.png "Kiali Chatbot expanded tool response")
+
+When a tool proposes Istio configuration changes (via `manage_istio_config`), Kiali attaches the generated YAML manifests as clickable file cards below the response:
+
+![Kiali Chatbot generated YAML file attachments](/images/documentation/ai/kiali-chatbot-files.png "Kiali Chatbot generated YAML file attachments")
+
+Clicking a YAML attachment opens the **Preview of files to create** dialog so you can inspect the full manifest and explicitly choose **Create** or **Close**—no Istio resources are created or modified without your approval:
+
+![Kiali Chatbot file preview modal](/images/documentation/ai/kiali-chatbot-preview-file.png "Kiali Chatbot file preview modal")
 
 ### Streaming events in the chat
 
@@ -206,15 +222,15 @@ Examples of tasks that work well:
 - Basic observability questions (metrics, traces)
 - Troubleshooting workflows (get logs for a workload, identify failing namespaces)
 
-### Predefined prompts
+### Suggested prompts
 
-Kiali Chatbot displays a set of suggested prompts tailored to the page you are currently viewing. The suggestions change as you navigate between pages (Overview, Graph, Mesh, Namespaces, Applications, Services, Workloads, Istio Config), so the most relevant questions for your current context are always one click away.
+Kiali Chatbot provides a **Suggested prompts** menu tailored to the page you are currently viewing. The suggestions update automatically as you navigate between pages (Overview, Graph, Mesh, Namespaces, Applications, Services, Workloads, Istio Config), keeping relevant questions one click away.
 
-![ChatBot - Predefined prompts](/images/documentation/ai/kiali-predefined-prompts.png)
+![Kiali Chatbot suggested prompts](/images/documentation/ai/kiali-chatbot-prompts.png "Kiali Chatbot suggested prompts")
 
 The prompts are served by a built-in server-side catalog through the `GET /api/chat/prompts` endpoint. Use the optional `?category=<page>` query parameter to fetch prompts for a specific page. If the endpoint is unavailable, the chatbot falls back to a set of static prompts.
 
-Clicking a suggested prompt populates the message input so you can review or edit the text before sending it.
+Clicking a suggested prompt populates the message input when **Review prompts before sending** is enabled, so you can review or edit the text before sending it.
 
 ### Example prompts
 
@@ -224,21 +240,24 @@ Clicking a suggested prompt populates the message input so you can review or edi
 
 ### Ask vs. Troubleshoot mode
 
-The chatbot input area includes a mode selector (the dropdown next to the send button) that lets you switch between two interaction modes: **Ask** and **Troubleshoot**.
+Below the chat input bar, the **Troubleshoot mode** toggle switches the assistant between two interaction modes: **Ask** mode (toggle off, `Ask a question...`) and **Troubleshoot** mode (toggle on, `Describe the issue...`).
 
-**Ask mode** is a conversational Q&A mode. Use it to ask general questions about your mesh, namespaces, services, or Istio configuration. The assistant answers using its knowledge and the available internal tools, but the interaction is free-form and exploratory.
+![Kiali Chatbot Troubleshoot mode toggle](/images/documentation/ai/kiali-chatbot-troubleshoot-mode.png "Kiali Chatbot Troubleshoot mode toggle")
 
-**Troubleshoot mode** is a structured diagnostic mode. Use it when you have a specific issue to investigate. In this mode, the chatbot:
+**Ask mode** is a conversational Q&A mode. Use it to ask general questions about your mesh, namespaces, services, or Istio configuration. The assistant answers using its knowledge and the available internal tools, while keeping the interaction free-form and exploratory.
+
+**Troubleshoot mode** is a structured diagnostic mode. Use it when investigating a specific issue—or launch it directly from a finding in the [Troubleshooting]({{< relref "../../Features/troubleshooting" >}}) page via **Fix it with AI**. In this mode, the chatbot:
 
 - Accepts a description of the problem as the starting point.
-- Automatically selects a relevant set of tools (logs, traces, metrics, Istio config checks) to gather evidence.
-- Follows a systematic diagnostic workflow and summarizes its findings with a recommended course of action.
+- **Observe**: Automatically selects relevant tools (mesh status, resource details, logs, traces, metrics, and Istio config validations) to gather evidence.
+- **Identify**: States the specific symptom confirmed by cluster data.
+- **Hypothesize & Verify**: Ranks probable root causes and probes each against live tool output.
+- **Remediate**: Summarizes its findings and proposes minimal configuration changes for your review and approval.
 
-The difference between the two modes depends a lot on the model used. In the case of LightSpeed, the modes are handled natively by the provider. For other models, the system prompt is adapted for each mode.
+The difference between the two modes depends on the model used. In the case of LightSpeed, the modes are handled natively by the provider. For other models, the system prompt is adapted for each mode.
 
-![ChatBot - Troubleshoot mode](/images/documentation/ai/kiali-chatbot-troubleshoot.png)
+![Kiali Chatbot Troubleshoot mode response](/images/documentation/ai/kiali-chatbot-troubleshooting.png "Kiali Chatbot Troubleshoot mode response")
 
 ### Next step
 
 If you want to use an AI assistant outside the Kiali UI (for example, in an IDE), see [Kiali MCP]({{< relref "../kiali-mcp" >}}).
-
