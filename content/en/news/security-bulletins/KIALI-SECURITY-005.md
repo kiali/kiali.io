@@ -1,16 +1,16 @@
 ---
 title: "KIALI-SECURITY-005 - Kiali CRs processed from unapproved namespaces"
-date: 2026-11-30T11:00:00-06:00
+date: 2026-12-10T11:00:00-06:00
 type: docs
 weight: -5
 ---
 
 ## Description
 
-* **Disclosure date**: [TBD]
-* **Affected Releases**: Kiali Operator v2.x releases prior to [TBD] (see details below)
+* **Disclosure date**: December 10, 2026 (the CVE-2026-133354 disclosure date)
+* **Affected Releases**: Kiali Operator v2.x releases prior to 2.37.0 (see details below)
 * **Affected Installations**: classic OLM (OLM v0) installs - e.g. OperatorHub; the operator helm chart and OLM v1 are not exposed by default (see below)
-* **Impact Score**: [TBD - CVSS vector and link]
+* **Impact Score**: [9.9 Critical - CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?vector=AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H&version=3.1) (as scored by Red Hat for CVE-2026-133354)
 
 A vulnerability was found in the Kiali Operator allowing a user who holds the
 built-in `edit` role in a single namespace to escalate to cluster-wide (or
@@ -50,18 +50,18 @@ recognized vulnerability, tracked by Red Hat as
 [RHSB-2026-022](https://access.redhat.com/security/vulnerabilities/RHSB-2026-022)
 (OpenShift 4 and 5, OLM v0 installs; OLM v1 uses a different RBAC model and is
 not affected). Fixed OpenShift releases let a cluster administrator disable
-that aggregation cluster-wide - see the OpenShift bullets under "If you can
-not update" below. Step-by-step mitigation instructions for OpenShift
+that aggregation cluster-wide - see RHSB-2026-022 for the OLMConfig details
+(linked above). Step-by-step mitigation instructions for OpenShift
 clusters are in the Red Hat Knowledgebase article
 [Mitigating the Kiali Operator privilege escalation via OLM role aggregation (CVE-2026-133354)](https://access.redhat.com/kb/7151090).
 
-This vulnerability is filed as [CVE-XXXX-XXXXX](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?vector=TBD&version=3.1)
+This vulnerability is tracked as [CVE-2026-133354](https://access.redhat.com/security/cve/cve-2026-133354) - no separate CVE will be issued for the Kiali Operator.
 
 ## Mitigation
 
 If you can update:
 
-* Update to Kiali Operator [TBD] or later. The operator now only processes
+* Update to Kiali Operator 2.37.0 or later. The operator now only processes
   Kiali and OSSMConsole CRs created in approved namespaces. The default approved
   namespace is the operator's own namespace; additional namespaces can be approved
   with the `KIALI_CR_ALLOWED_NAMESPACES` environment variable (a comma-separated
@@ -95,41 +95,15 @@ If you can not update:
   running a fixed OpenShift release (per
   [CVE-2026-133354](https://access.redhat.com/security/cve/cve-2026-133354) /
   [RHSB-2026-022](https://access.redhat.com/security/vulnerabilities/RHSB-2026-022)),
-  a cluster administrator can enforce exactly that trust model cluster-wide by
-  disabling the OLM v0 role aggregation that grants namespace-level `edit` and
-  `admin` holders write access to operator-owned CRs such as the Kiali and
-  OSSMConsole CRs:
-
-  ```yaml
-  apiVersion: operators.coreos.com/v1
-  kind: OLMConfig
-  metadata:
-    name: cluster
-  spec:
-    features:
-      roleAggregation:
-        disable: true
-  ```
-
-  Three cautions: updating OpenShift to the fixed release alone is **not**
-  sufficient - existing clusters keep the aggregated permissions until an
-  administrator applies this change; the change affects **every** OLM v0
-  operator on the cluster, not just Kiali, so review existing RoleBindings
-  that rely on aggregated access to any operator API before applying it; and
-  specific APIs can be kept aggregated individually via the `enableAPIs` field
-  if some other operator legitimately requires aggregation - never use it to
-  re-enable the Kiali or OSSMConsole APIs.
-
-  The Kiali operator and its helm chart ship no aggregate-to-admin/-edit
-  labels of their own - the aggregation in this attack path is generated
-  solely by OLM - so on a fixed release this change removes the Kiali and
-  OSSMConsole foothold entirely.
-* Or, on clusters where the OLMConfig option is not available (upstream OLM
-  v0 on plain Kubernetes, or OpenShift releases without the platform fix),
-  remove the aggregation by hand: delete the OLM-generated ClusterRoles, or
-  strip their aggregation labels - `kialis.kiali.io-v1alpha1-edit`,
-  `kialis.kiali.io-v1alpha1-admin`, `ossmconsoles.kiali.io-v1alpha1-edit`,
-  `ossmconsoles.kiali.io-v1alpha1-admin` (the version suffix matches the CRD
-  version). OLM re-creates or re-labels these roles whenever the operator's
-  ClusterServiceVersion or Subscription changes, so re-check after any
-  operator upgrade.
+  a cluster administrator can enforce exactly that trust model cluster-wide
+  (see RHSB-2026-022 for the OLMConfig mechanism).
+* Or restrict where Kiali and OSSMConsole CRs can be created with a
+  ValidatingAdmissionPolicy (OCP 4.17+, or any Kubernetes release supporting
+  them) that denies `create` on `kialis` and `ossmconsoles` outside an
+  admin-approved namespace list. Admission is enforced independently of RBAC,
+  so this remains effective even though the OLM-generated, aggregated
+  ClusterRoles cannot themselves be durably removed. Match only the `create`
+  operation: the operator removes its finalizer from a CR through an update
+  when the CR is deleted, and also denying updates would leave every CR in an
+  unapproved namespace impossible to delete. A ready-to-apply policy and
+  binding are in the Red Hat Knowledgebase article linked above.
