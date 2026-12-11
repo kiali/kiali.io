@@ -93,6 +93,21 @@ The Kiali Operator Helm Chart is configurable. Check available options and defau
 $ helm show values kiali/kiali-operator
 ```
 
+Note that the operator only processes Kiali and OSSMConsole CRs created in approved
+namespaces. By default the only approved namespace is the operator's own namespace (the
+namespace the chart is installed in); a CR created anywhere else fails reconciliation
+with an error in its status and nothing is installed. The `crAllowedNamespaces` chart
+value configures this - it accepts a comma-separated list of namespaces, or `**` to
+approve all namespaces (only for clusters where solely trusted users can create CRs).
+Note that an explicit list replaces the default: include the operator's own namespace in
+the list to keep it approved. The chart automatically approves the namespace of a Kiali
+CR it creates itself, so the `--set cr.namespace=istio-system` example above works
+without further configuration - with no other namespace configured, that example
+approves only `istio-system`. A CR created in a namespace the operator watches but does
+not approve fails reconciliation and reports the rejection in its status; a CR created
+outside the operator's watch scope is never seen by the operator and gets no status from
+it.
+
 {{% alert color="success" %}}
 You can pass the `--version X.Y.Z` flag to the `helm install` and `helm
 show values` commands to work with a specific version of Kiali.

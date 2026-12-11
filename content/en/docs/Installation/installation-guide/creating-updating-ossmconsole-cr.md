@@ -15,6 +15,20 @@ There are no helm charts available to install OSSMC. You must utilize the Kiali 
 The Kiali Operator watches the _OSSMConsole Custom Resource_ ([OSSMConsole CR]({{< relref "../../Configuration/ossmconsoles.kiali.io" >}})), a custom resource that contains the OSSMC deployment configuration. Creating, updating, or removing a OSSMConsole CR will trigger the Kiali Operator to install, update, or remove OSSMC.
 
 {{% alert color="warning" %}}
+The operator only processes OSSMConsole CRs created in approved namespaces - the same
+`KIALI_CR_ALLOWED_NAMESPACES` setting that governs where Kiali CRs may live also governs
+OSSMConsole CRs. By default the only approved namespace is the operator's own namespace.
+The oldest OSSMConsole CR in an approved namespace controls the shared console plugin; a
+CR in an unapproved namespace is rejected (its status reports the rejection) and deleting
+it is a no-op that never disables the plugin. Only trusted administrators should be able
+to write CRs in approved namespaces. A trusted administrator can also pin exactly which
+Kiali service the plugin talks to by setting all three `spec.kiali` service fields
+(`serviceName`, `serviceNamespace`, `servicePort`) as shown in
+[Connecting a Kiali instance to the console](#connecting-a-kiali-instance-to-the-console)
+below.
+{{% /alert %}}
+
+{{% alert color="warning" %}}
 *Never* manually edit resources created by the Kiali Operator, only edit the OSSMConsole CR.
 {{% /alert %}}
 
