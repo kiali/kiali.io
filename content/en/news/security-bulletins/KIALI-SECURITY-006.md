@@ -1,13 +1,13 @@
 ---
 title: "KIALI-SECURITY-006 - Client-supplied Kiali-User header trusted for audit and AI identities under header authentication"
-date: 2026-12-31T11:00:00-06:00 # TBD: replace with the actual Kiali 2.36.1 disclosure date
+date: 2026-12-14T11:00:00-06:00
 type: docs
 weight: -6
 ---
 
 ## Description
 
-* **Disclosure date**: TBD (set when the Kiali 2.36.1 release date is known)
+* **Disclosure date**: December 14, 2026 (the Kiali 2.36.1 disclosure date)
 * **Affected Releases**: Kiali Server and Kiali Operator 2.x releases prior to 2.36.1 (see per-finding details below)
 * **Impact Score**: [5.1 Medium - CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N](https://nvd.nist.gov/vuln-metrics/cvss/v3-calculator?vector=AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N&version=3.1)
 
