@@ -6,6 +6,76 @@ weight: 1
 
 For additional information check our [sprint demo videos](https://www.youtube.com/channel/UCcm2NzDN_UCZKk2yYmOpc5w) and [blogs](https://medium.com/kialiproject).
 
+## 2.36.1
+Release: December 14, 2026
+
+Kiali 2.36.1 fixes a security issue in header authentication. When Kiali could
+not verify the caller's token, it could trust a client-supplied `Kiali-User`
+header for audit logging and AI features. See
+[KIALI-SECURITY-006]({{< relref "./security-bulletins/KIALI-SECURITY-006" >}})
+for affected releases, impact, and mitigations.
+
+The operator and standalone Helm chart now grant the Kiali service account
+permission to create cluster-scoped TokenReviews when
+`deployment.cluster_wide_access: false`. In this mode, 2.36.1 replaces the
+`<instance>-<namespace>-webhook-viewer` ClusterRole and ClusterRoleBinding with
+a pair named `<instance>-<namespace>-cluster-scoped-permissions`. When Helm
+manages both objects, `helm upgrade` replaces the old pair automatically.
+
+### Upgrade notes for operator installs
+
+After upgrading a 2.36.0 installation with cluster-wide access disabled,
+verify that its Kiali service account can create TokenReviews through the new
+binding, then remove the old pair. For the default instance in `istio-system`:
+
+```bash
+kubectl delete clusterrolebinding kiali-istio-system-webhook-viewer
+kubectl delete clusterrole kiali-istio-system-webhook-viewer
+```
+
+### Upgrade notes for Helm installs with externally managed RBAC
+
+For standalone Helm installs with cluster-wide access disabled, check whether
+`skipResources` includes `clusterrole`, `clusterrolebinding`, or both. Before
+upgrading, coordinate the replacement of each skipped object with your RBAC
+administrator. Helm creates the objects it manages with the new names and
+leaves externally managed objects in place.
+
+* If you manage the ClusterRole, create the replacement with the new name and
+  both rules below. Substitute your Kiali instance name and namespace as needed.
+
+  ```yaml
+  apiVersion: rbac.authorization.k8s.io/v1
+  kind: ClusterRole
+  metadata:
+    name: kiali-istio-system-cluster-scoped-permissions
+  rules:
+  - apiGroups: ["admissionregistration.k8s.io"]
+    resources: ["mutatingwebhookconfigurations"]
+    verbs: ["list"]
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: ["create"]
+  ```
+
+* If you manage the ClusterRoleBinding, create a replacement with the new name.
+  Set `roleRef.name` to the new ClusterRole name and bind the Kiali service
+  account for this release, typically `kiali` in the install namespace. If Helm
+  manages the ClusterRole, make sure this binding is in place when the new
+  role takes over.
+
+After upgrading, verify the effective grant before removing obsolete external
+objects. For a default standalone Helm install in `istio-system`, an
+administrator can run:
+
+```bash
+kubectl auth can-i create tokenreviews.authentication.k8s.io --as=system:serviceaccount:istio-system:kiali
+```
+
+The server protects against client-supplied identity headers even when RBAC is
+managed externally. The TokenReview grant lets the server resolve verified
+identities for audit logging and AI features.
+
 ## 2.36.0
 Release: December 7, 2026
 
