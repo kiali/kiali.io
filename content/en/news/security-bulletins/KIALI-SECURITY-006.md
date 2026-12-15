@@ -77,6 +77,8 @@ Per-finding affected releases:
 
 No CVE has been issued for this vulnerability.
 
+(Credit to: Qedix by Qohere (https://qedix.qohere.ai), GitHub username @qedix)
+
 ## Mitigation
 
 If you can update:
