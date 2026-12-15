@@ -56,6 +56,8 @@ Most tools accept `meshCluster`. When it is omitted, Kiali uses its home cluster
 
 ### Tools
 
+Internal tool names and schemas for the chatbot are in [Chatbot tools (schemas)]({{< relref "./chatbot/kiali-chatbot-tools" >}}). The table below is generated from the Kubernetes MCP Server schema (`kiali_*` tools).
+
 <!-- KIALI-MCP-TOOLS:START -->
 Generated from the [Kubernetes MCP Server Kiali tool schema](https://raw.githubusercontent.com/containers/kubernetes-mcp-server/refs/heads/main/pkg/mcp/testdata/toolsets-kiali-tools.json). Refresh this list with `make gen-kiali-mcp-doc`.
 
