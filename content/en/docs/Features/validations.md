@@ -305,7 +305,7 @@ Create the `HTTPRoute` in the same namespace, or fix the name in the target refe
 
 #### See Also
 
-- [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/authorization/target_refs_checker.go)
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
 - [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
 - [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
 
@@ -328,7 +328,7 @@ Remove the `namespace` field from the target reference and create the Authorizat
 
 #### See Also
 
-- [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/authorization/target_refs_checker.go)
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
 - [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
 - [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
 
@@ -351,7 +351,7 @@ Use `ALLOW` or `DENY`, or remove the `HTTPRoute` target reference and attach the
 
 #### See Also
 
-- [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/authorization/target_refs_checker.go)
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
 - [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
 - [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
 
@@ -374,7 +374,7 @@ Split the policy: use one AuthorizationPolicy for the `HTTPRoute` target referen
 
 #### See Also
 
-- [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/authorization/target_refs_checker.go)
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
 - [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
 - [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
 
@@ -1251,7 +1251,7 @@ Set `presence: REQUIRED` on the jwtRule whose token the AuthorizationPolicy reli
 
 - [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/request_authentication_checker.go)
 - [RequestAuthentication / JWTRule documentation](https://istio.io/latest/docs/reference/config/security/request_authentication/)
-- [Istio JWT authentication](https://istio.io/latest/docs/tasks/security/authentication/jwt/)
+- [Istio end-user JWT authentication task](https://istio.io/latest/docs/tasks/security/authentication/jwt-route/)
 
 
 ## WasmPlugin {#wasmplugin}
@@ -1399,7 +1399,7 @@ Use a narrower CIDR for the addresses, and restrict visibility with `exportTo: [
 
 #### See Also
 
-- [Validator source code](https://github.com/kiali/kiali/tree/master/business/checkers/serviceentries/address_checker.go)
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
 - [Istio ServiceEntry documentation](https://istio.io/docs/reference/config/networking/service-entry/)
 - [Istio issue #62124 - ServiceEntry catch-all address bypasses REGISTRY_ONLY](https://github.com/istio/istio/issues/62124)
 - [Understanding traffic capture limitations](https://istio.io/latest/docs/ops/best-practices/security/#understand-traffic-capture-limitations)

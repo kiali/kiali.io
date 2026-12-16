@@ -15,7 +15,7 @@ Cost estimates, dashboard access, and the price catalog are configured under `ai
 
 You do **not** have to configure token prices. If `ai.consumption.prices_config_map` is omitted or left empty (`""`), Kiali automatically uses the built-in catalog shipped in the Kiali binary:
 
-[config/ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai_default_prices.yaml)
+[config/ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai/ai_default_prices.yaml)
 
 That file lists USD prices per million tokens for Anthropic, OpenAI, and Google models (and optional cache read/write rates where the provider publishes them). The operator and Helm chart do **not** mount an extra volume in this default case.
 
@@ -47,7 +47,7 @@ To replace the built-in catalog (for example with your contract rates, a model n
 
 The ConfigMap is **user-managed**. The operator never creates or writes it. The catalog in the ConfigMap **replaces** the built-in list; it is not merged.
 
-1. Create a ConfigMap whose data key is `prices.yaml`, using the same schema as [ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai_default_prices.yaml):
+1. Create a ConfigMap whose data key is `prices.yaml`, using the same schema as [ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai/ai_default_prices.yaml):
 
 ```yaml
 apiVersion: v1
@@ -93,7 +93,7 @@ ai:
 
 When `prices_config_map` is a non-empty name, the operator (and the `kiali-server` Helm chart) mounts that ConfigMap at `/kiali-ai-pricing` (`optional: true`, `readOnly: true`). Kiali reads `/kiali-ai-pricing/prices.yaml`.
 
-If the file is missing or invalid, Kiali logs an error and **falls back** to the built-in [ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai_default_prices.yaml) catalog.
+If the file is missing or invalid, Kiali logs an error and **falls back** to the built-in [ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai/ai_default_prices.yaml) catalog.
 
 Restart the Kiali pod after you change ConfigMap contents. Prices are loaded when configuration is read, not watched for live updates.
 
@@ -111,7 +111,7 @@ Each entry under `models:`:
 | `prices.cache_write_cost_per_million` | Optional. Prompt-cache write rate, when the provider publishes one. |
 | `prices.cache_read_cost_per_million` | Optional. Cached-input rate, when the provider publishes one. |
 
-Copy rows from the [built-in catalog](https://github.com/kiali/kiali/blob/master/config/ai_default_prices.yaml) and adjust the amounts you want Kiali to use.
+Copy rows from the [built-in catalog](https://github.com/kiali/kiali/blob/master/config/ai/ai_default_prices.yaml) and adjust the amounts you want Kiali to use.
 
 ### Dashboard access
 
