@@ -272,7 +272,7 @@ Enroll the namespace or selected workloads with `istio.io/use-waypoint` pointing
 
 ### KIA0110 - L7 AuthorizationPolicy in Ambient requires targetRefs to a Service or Gateway; selector policies are ignored by waypoints
 
-In Ambient Mesh, waypoint proxies ignore selector-based AuthorizationPolicies. L7 policies must attach via `targetRef` or `targetRefs` to a Service or Gateway.
+In Ambient Mesh, waypoint proxies ignore selector-based AuthorizationPolicies. L7 policies must attach via `targetRef` or `targetRefs` to a Service or Gateway. Policies attached only via `HTTPRoute` targetRefs are enforced at the ingress gateway, not by a waypoint, so they do not trigger this warning.
 
 #### Resolution
 
@@ -358,7 +358,7 @@ Use `ALLOW` or `DENY`, or remove the `HTTPRoute` target reference and attach the
 
 ### KIA0114 - HTTPRoute targetRefs cannot be mixed with other target kinds in the same AuthorizationPolicy
 
-An `HTTPRoute` target reference scopes the policy to an individual route. Mixing it with target references of other kinds (e.g. a Service) in the same policy would also apply the policy workload-wide, silently widening an `ALLOW` beyond the targeted route.
+An `HTTPRoute` target reference scopes the policy to an individual route. Mixing it with target references of other kinds (e.g. a Service) in the same policy would also apply the policy workload-wide, silently widening an `ALLOW` beyond the targeted route. istiod rejects such policies.
 
 #### Resolution
 
@@ -366,7 +366,7 @@ Split the policy: use one AuthorizationPolicy for the `HTTPRoute` target referen
 
 #### Severity
 
-<i class="fas fa-exclamation-triangle text-warning"></i> Warning
+<i class="fas fa-times-circle text-danger"></i> Error
 
 #### Example
 
@@ -1233,7 +1233,7 @@ Add `targetRefs` (or `targetRef`) to a Service or Gateway instead of relying onl
 
 When a RequestAuthentication defines multiple `jwtRules` (e.g. multiple issuers), each rule's `presence` (Istio 1.32+) determines whether the token is mandatory. By default a rule is `OPTIONAL`: requests without that token are still accepted and simply lack the identity and claims it would provide. If an AuthorizationPolicy in the same namespace matches on JWT identity or claims (`request.auth.principal`, `request.auth.claims`, `request.auth.audiences` or `request.auth.presenter`), requests that did not present that token will fail the match — often unexpectedly.
 
-A single-issuer RequestAuthentication with an `OPTIONAL` rule is normal (the AuthZ policy is expected to handle token-less requests) and does not trigger this validation.
+A single-issuer RequestAuthentication with an `OPTIONAL` rule is normal (the AuthZ policy is expected to handle token-less requests) and does not trigger this validation. Only AuthorizationPolicies whose workload selector can select a workload protected by this RequestAuthentication are considered; policies attached only via `targetRefs` (including `HTTPRoute` targetRefs, which are enforced at the ingress gateway) do not trigger this validation.
 
 #### Resolution
 
