@@ -1,0 +1,27 @@
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: ra-jwt-multi-issuer
+  namespace: bookinfo
+spec:
+  jwtRules:
+  - issuer: https://issuer-a.example.com
+    jwksUri: https://issuer-a.example.com/.well-known/jwks.json
+  - issuer: https://issuer-b.example.com
+    jwksUri: https://issuer-b.example.com/.well-known/jwks.json
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: authz-jwt-claims
+  namespace: bookinfo
+spec:
+  selector:
+    matchLabels:
+      app: productpage
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        requestPrincipals:
+        - "https://issuer-a.example.com/*"

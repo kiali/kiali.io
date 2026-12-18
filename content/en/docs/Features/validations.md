@@ -272,7 +272,7 @@ Enroll the namespace or selected workloads with `istio.io/use-waypoint` pointing
 
 ### KIA0110 - L7 AuthorizationPolicy in Ambient requires targetRefs to a Service or Gateway; selector policies are ignored by waypoints
 
-In Ambient Mesh, waypoint proxies ignore selector-based AuthorizationPolicies. L7 policies must attach via `targetRef` or `targetRefs` to a Service or Gateway.
+In Ambient Mesh, waypoint proxies ignore selector-based AuthorizationPolicies. L7 policies must attach via `targetRef` or `targetRefs` to a Service or Gateway. Policies attached only via `HTTPRoute` targetRefs are enforced at the ingress gateway, not by a waypoint, so they do not trigger this warning.
 
 #### Resolution
 
@@ -285,6 +285,98 @@ Add `targetRefs` (or `targetRef`) to a Service or Gateway instead of relying onl
 #### See Also
 
 - [Policy attachment](https://istio.io/latest/docs/ambient/usage/waypoint/#policy-attachment)
+
+
+### KIA0111 - The HTTPRoute referenced in targetRefs does not exist in this namespace
+
+An AuthorizationPolicy targets a Gateway API `HTTPRoute` via `targetRef` or `targetRefs` (Istio 1.32+, experimental, enabled with `ENABLE_GATEWAY_API_HTTPROUTE_AUTH=true` on istiod), but no `HTTPRoute` with that name exists in the policy's namespace. The policy has no effect because there is no route to attach to.
+
+#### Resolution
+
+Create the `HTTPRoute` in the same namespace, or fix the name in the target reference.
+
+#### Severity
+
+<i class="fas fa-times-circle text-danger"></i> Error
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/0111.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
+- [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
+- [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
+
+
+### KIA0112 - The targetRef namespace must not be set; the AuthorizationPolicy must be in the same namespace as the HTTPRoute it targets
+
+Istio does not support cross namespace referencing from a policy `targetRef`: the `namespace` field must be left unset. The AuthorizationPolicy must be created in the same namespace as the `HTTPRoute` it targets. istiod rejects any explicit `namespace` value on a target reference, even when it matches the policy's own namespace.
+
+#### Resolution
+
+Remove the `namespace` field from the target reference and create the AuthorizationPolicy in the same namespace as the `HTTPRoute`.
+
+#### Severity
+
+<i class="fas fa-times-circle text-danger"></i> Error
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/0112.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
+- [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
+- [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
+
+
+### KIA0113 - Only ALLOW and DENY actions are supported when targeting an HTTPRoute
+
+When an AuthorizationPolicy targets a Gateway API `HTTPRoute`, only the `ALLOW` and `DENY` actions are supported. `CUSTOM` and `AUDIT` actions cannot be scoped to an individual route; istiod rejects such policies.
+
+#### Resolution
+
+Use `ALLOW` or `DENY`, or remove the `HTTPRoute` target reference and attach the policy to a workload or gateway instead.
+
+#### Severity
+
+<i class="fas fa-times-circle text-danger"></i> Error
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/0113.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
+- [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
+- [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
+
+
+### KIA0114 - HTTPRoute targetRefs cannot be mixed with other target kinds in the same AuthorizationPolicy
+
+An `HTTPRoute` target reference scopes the policy to an individual route. Mixing it with target references of other kinds (e.g. a Service) in the same policy would also apply the policy workload-wide, silently widening an `ALLOW` beyond the targeted route. istiod rejects such policies.
+
+#### Resolution
+
+Split the policy: use one AuthorizationPolicy for the `HTTPRoute` target references and a separate one for the other target kinds.
+
+#### Severity
+
+<i class="fas fa-times-circle text-danger"></i> Error
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/0114.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
+- [Istio issue #60964 - AuthorizationPolicy targetRefs to HTTPRoute](https://github.com/istio/istio/issues/60964)
+- [AuthorizationPolicy documentation](https://istio.io/latest/docs/reference/config/security/authorization-policy/)
 
 
 ## Destination rules {#destinationrules}
@@ -1137,6 +1229,31 @@ Add `targetRefs` (or `targetRef`) to a Service or Gateway instead of relying onl
 - [RequestAuthentication](https://istio.io/docs/reference/config/security/request_authentication/)
 
 
+### KIA1118 - An AuthorizationPolicy in this namespace relies on JWT identity/claims, but this jwtRule is OPTIONAL: with multiple jwtRules, requests missing this token are still accepted and lack its claims. Set presence: REQUIRED when the token must always be present
+
+When a RequestAuthentication defines multiple `jwtRules` (e.g. multiple issuers), each rule's `presence` (Istio 1.32+) determines whether the token is mandatory. By default a rule is `OPTIONAL`: requests without that token are still accepted and simply lack the identity and claims it would provide. If an AuthorizationPolicy in the same namespace matches on JWT identity or claims (`request.auth.principal`, `request.auth.claims`, `request.auth.audiences` or `request.auth.presenter`), requests that did not present that token will fail the match — often unexpectedly.
+
+A single-issuer RequestAuthentication with an `OPTIONAL` rule is normal (the AuthZ policy is expected to handle token-less requests) and does not trigger this validation. Only AuthorizationPolicies whose workload selector can select a workload protected by this RequestAuthentication are considered; policies attached only via `targetRefs` (including `HTTPRoute` targetRefs, which are enforced at the ingress gateway) do not trigger this validation.
+
+#### Resolution
+
+Set `presence: REQUIRED` on the jwtRule whose token the AuthorizationPolicy relies on, so requests missing it are rejected upfront with a 401.
+
+#### Severity
+
+<i class="fas fa-exclamation-triangle text-warning"></i> Warning
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/1118.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/blob/master/business/checkers/request_authentication_checker.go)
+- [RequestAuthentication / JWTRule documentation](https://istio.io/latest/docs/reference/config/security/request_authentication/)
+- [Istio end-user JWT authentication task](https://istio.io/latest/docs/tasks/security/authentication/jwt-route/)
+
+
 ## WasmPlugin {#wasmplugin}
 
 ### KIA1111 - WasmPlugin in Ambient namespace requires waypoint enrollment (istio.io/use-waypoint)
@@ -1262,6 +1379,30 @@ Ensure all ServiceEntries that share the same host and port also use the same pr
 - [Validator source code](https://github.com/kiali/kiali/tree/master/business/checkers/serviceentries/multi_match_checker.go)
 - [Istio ServiceEntry documentation](https://istio.io/docs/reference/config/networking/service-entry/)
 - [Istio issue #54988 - ServiceEntry host:port overlap causes NoClusterFound](https://github.com/istio/istio/issues/54988)
+
+
+### KIA1213 - This address is a catch-all or overly broad CIDR; combined with resolution NONE and mesh-wide exportTo it can open mesh-wide passthrough traffic and bypass REGISTRY_ONLY outbound policy. Use a narrower CIDR and restrict visibility with exportTo: ["."]
+
+A ServiceEntry address that is a catch-all (`0.0.0.0`, `::`), an unspecified CIDR (`0.0.0.0/N`, `::/N`) or a very broad CIDR (prefix shorter than /8) makes every sidecar in the mesh pass through traffic on the entry's ports when combined with `resolution: NONE`. With the default mesh-wide `exportTo`, a user who can only create ServiceEntries in one namespace changes egress behavior for all namespaces, even when `meshConfig.outboundTrafficPolicy.mode` is `REGISTRY_ONLY`. `REGISTRY_ONLY` is best-effort and not a security boundary, so this is a hardening warning (mirroring the istio.io admission warning added in Istio 1.32).
+
+#### Resolution
+
+Use a narrower CIDR for the addresses, and restrict visibility with `exportTo: ["."]` so the entry only applies to its own namespace.
+
+#### Severity
+
+<i class="fas fa-exclamation-triangle text-warning"></i> Warning
+
+#### Example
+
+{{< readfile file="/static/files/validation_examples/1213.yaml"  code="true" lang="yaml" >}}
+
+#### See Also
+
+- [Validator source code](https://github.com/kiali/kiali/pull/10711)
+- [Istio ServiceEntry documentation](https://istio.io/docs/reference/config/networking/service-entry/)
+- [Istio issue #62124 - ServiceEntry catch-all address bypasses REGISTRY_ONLY](https://github.com/istio/istio/issues/62124)
+- [Understanding traffic capture limitations](https://istio.io/latest/docs/ops/best-practices/security/#understand-traffic-capture-limitations)
 
 
 ## K8s Routes {#k8sroutes}

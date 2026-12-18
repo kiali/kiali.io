@@ -108,7 +108,7 @@ See [Token prices]({{< relref "../AI/chatbot/kiali-chatbot-prices" >}}).
 
 ### Do I have to configure token prices?
 
-No. If you leave `ai.consumption.prices_config_map` empty, Kiali uses the built-in catalog ([config/ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai_default_prices.yaml)). Create a ConfigMap only when you want your own rates (contract pricing, a missing model, or LightSpeed). See [Token prices]({{< relref "../AI/chatbot/kiali-chatbot-prices" >}}).
+No. If you leave `ai.consumption.prices_config_map` empty, Kiali uses the built-in catalog ([config/ai_default_prices.yaml](https://github.com/kiali/kiali/blob/master/config/ai/ai_default_prices.yaml)). Create a ConfigMap only when you want your own rates (contract pricing, a missing model, or LightSpeed). See [Token prices]({{< relref "../AI/chatbot/kiali-chatbot-prices" >}}).
 
 ### Why do I see token counts but no cost?
 
