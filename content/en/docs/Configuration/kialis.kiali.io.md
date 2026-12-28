@@ -1250,6 +1250,25 @@ The Kiali CR has a CRD Schema so it will be validated when you create or update 
 </div>
 </div>
 
+<div class="property depth-7">
+<div class="property-header">
+<hr/>
+<h3 class="property-path" id=".spec.ai.chat.providers[*].models[*].reasoning_effort">.spec.ai.chat.providers[*].models[*].reasoning_effort</h3>
+</div>
+<div class="property-body">
+<div class="property-meta">
+<span class="property-type">(string)</span>
+
+</div>
+
+<div class="property-description">
+<p>Optional reasoning effort for this model. Empty defaults to medium when the model accepts it; otherwise the parameter is omitted. When set, the value must be one this provider and model accept. OpenAI uses reasoning_effort (none, minimal, low, medium, high, xhigh, max). Anthropic maps it to output_config.effort (low, medium, high, xhigh, max). Google maps it to thinkingConfig.thinkingLevel (minimal, low, medium, high, xhigh) for Gemini 3 and later. Gemini 2.5 and Lightspeed do not accept it. On OpenAI Chat Completions with tools, Kiali sends none only when the model accepts it. Model families accept only a subset. Higher effort uses more reasoning tokens.</p>
+
+</div>
+
+</div>
+</div>
+
 <div class="property depth-5">
 <div class="property-header">
 <hr/>
@@ -3090,6 +3109,25 @@ Authorization header and potentially impersonation headers.</li>
 
 <div class="property-description">
 <p>The name of the model.</p>
+
+</div>
+
+</div>
+</div>
+
+<div class="property depth-6">
+<div class="property-header">
+<hr/>
+<h3 class="property-path" id=".spec.chat_ai.providers[*].models[*].reasoning_effort">.spec.chat_ai.providers[*].models[*].reasoning_effort</h3>
+</div>
+<div class="property-body">
+<div class="property-meta">
+<span class="property-type">(string)</span>
+
+</div>
+
+<div class="property-description">
+<p>Optional reasoning effort for this model. Empty defaults to medium when the model accepts it; otherwise the parameter is omitted. When set, the value must be one this provider and model accept. OpenAI uses reasoning_effort (none, minimal, low, medium, high, xhigh, max). Anthropic maps it to output_config.effort (low, medium, high, xhigh, max). Google maps it to thinkingConfig.thinkingLevel (minimal, low, medium, high, xhigh) for Gemini 3 and later. Gemini 2.5 and Lightspeed do not accept it. On OpenAI Chat Completions with tools, Kiali sends none only when the model accepts it. Model families accept only a subset. Higher effort uses more reasoning tokens.</p>
 
 </div>
 
