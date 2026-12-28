@@ -28,6 +28,35 @@ because it does not have permissions to create ClusterRoles
 
 For a restricted operator, set `spec.deployment.cluster_wide_access: false` and select the accessible namespaces with `spec.deployment.discovery_selectors.default`. The operator creates a Role and RoleBinding in each accessible namespace. If it cannot create the additional cluster-wide grant for Istio revision tag discovery, it logs a warning and continues. If you use revision tags, have a cluster administrator grant the Kiali Server service account `list` on `mutatingwebhookconfigurations.admissionregistration.k8s.io` at cluster scope. Without that permission, Kiali cannot associate namespaces with a control plane through its revision tag.
 
+### Operator reconciliation fails with a 404 when the API server is behind a gateway
+
+On some managed clusters, such as Gardener-based clusters (including SAP BTP Kyma), the Kiali Operator starts and watches Kiali CRs, but every reconciliation fails at the first Kubernetes API call made by its Ansible tasks. The Kiali CR status shows a failure with an error similar to this:
+
+```
+An unhandled exception occurred while running the lookup plugin 'kubernetes.core.k8s'.
+Error was a <class 'kubernetes.dynamic.exceptions.NotFoundError'>, original message: 404
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({... 'Server': 'istio-envoy', ... 'Content-Length': '0'})
+```
+
+The existing Kiali Server keeps running, but the operator never updates it, so the server stays on the version that last reconciled successfully.
+
+The 404 does not come from the Kubernetes API server. The operator's Ansible tasks reach the API through a local proxy on `localhost:8888` provided by the Ansible operator base image, and that proxy forwards requests without rewriting the `Host` header. On these clusters, `KUBERNETES_SERVICE_HOST` is set in every pod to the API server's external host name, which is served by a gateway that routes on the `Host` header and has no route for `localhost:8888`. The upstream fix is tracked in [operator-framework/ansible-operator-plugins#177](https://github.com/operator-framework/ansible-operator-plugins/pull/177).
+
+Until that fix is available, set `KUBERNETES_SERVICE_HOST` on the operator to the in-cluster API server address. These clusters do not override the variable in a container that already defines it.
+
+- If you installed the operator with the [Operator Helm Chart](https://kiali.org/helm-charts/index.yaml), set it with the chart's `env` value, so that it is kept across `helm upgrade`:
+
+```yaml
+env:
+- name: KUBERNETES_SERVICE_HOST
+  value: kubernetes.default.svc.cluster.local
+```
+
+- If you installed the operator via OLM, add the same variable under `spec.config.env` in the operator's Subscription.
+
+The next reconciliation should succeed and update the Kiali Server.
+
 
 ### What values can be set in the Kiali CR?
 
