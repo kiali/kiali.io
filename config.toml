@@ -235,6 +235,10 @@ enable = false
 ## NEXT PARAMS.VERSIONS PLACEHOLDER
 
 [[ params.versions ]]
+  version = "v2.36"
+  url = "https://v2-36.kiali.io"
+
+[[ params.versions ]]
   version = "v2.35"
   url = "https://v2-35.kiali.io"
 
